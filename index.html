@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>快速記帳</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+  html,body{margin:0;height:100%;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif}
+  iframe{border:0;width:100%;height:100%;display:block}
+  #setup{display:none;padding:24px;max-width:480px;margin:auto}
+  label{display:block;margin:16px 0 6px;color:#94a3b8;font-size:14px}
+  input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#e2e8f0;font-size:16px}
+  button{margin-top:20px;width:100%;padding:14px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:16px}
+  small{color:#64748b}
+</style>
+</head>
+<body>
+<div id="setup">
+  <h2>⚡ 初次設定</h2>
+  <small>只儲存在這支手機上，不會出現在 GitHub。</small>
+  <label>Apps Script 網址（/exec 結尾）</label>
+  <input id="u" placeholder="https://script.google.com/macros/s/.../exec">
+  <label>金鑰（與 Script Properties 的 APP_KEY 相同）</label>
+  <input id="k" type="password">
+  <button id="save">儲存並開啟</button>
+</div>
+<script>
+const url = localStorage.getItem('gas_url'), key = localStorage.getItem('gas_key');
+if (url && key) {
+  const f = document.createElement('iframe');
+  f.src = url + '?k=' + encodeURIComponent(key);
+  f.allow = 'clipboard-write';
+  document.body.appendChild(f);
+} else {
+  document.getElementById('setup').style.display = 'block';
+  document.getElementById('save').onclick = () => {
+    const u = document.getElementById('u').value.trim(), k = document.getElementById('k').value;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u) || !k) { alert('請確認網址與金鑰'); return; }
+    localStorage.setItem('gas_url', u); localStorage.setItem('gas_key', k); location.reload();
+  };
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
